@@ -1,0 +1,50 @@
+/// Centralized user-facing strings for Phase 1.
+/// Keeps copy consistent, warm, and child-friendly across every screen.
+class AppStrings {
+  AppStrings._();
+
+  static const String appTitle = 'Kurdish Kitchen';
+  static const String appSubtitle = 'Cozy Zagros Cooking Adventure';
+  static const String greetingBadge = 'Bi xêr hatî!  Welcome, Little Chef!';
+
+  // Primary home menu actions
+  static const String play = 'Play';
+  static const String wardrobe = 'Dress Up';
+  static const String shop = 'Shop';
+  static const String settings = 'Settings';
+
+  // Restaurant hub
+  static const String restaurantTitle = 'My Kurdish Restaurant';
+  static const String restaurantSubtitle =
+      'Phase 1 Home Base — Cooking & Customers arrive next!';
+  static const String starterMenuTitle = 'Starter Menu Preview';
+  static const String roadmapTitle = 'Adventure Roadmap';
+
+  // Wardrobe preview
+  static const String wardrobeTitle = 'Chef Wardrobe';
+  static const String wardrobeSubtitle =
+      'Choose a festive Kurdish color palette preview. Full customization unlocks in Phase 2!';
+
+  // Shop preview
+  static const String shopTitle = 'Restaurant Shop';
+  static const String shopSubtitle =
+      'Explore tables, rugs, kitchen gear, and dishes you will unlock with coins in Phase 6!';
+
+  // Settings & child safety
+  static const String settingsTitle = 'Settings';
+  static const String soundSection = 'Sound & Music';
+  static const String experienceSection = 'Comfort';
+  static const String musicLabel = 'Background Music';
+  static const String sfxLabel = 'Sound Effects';
+  static const String reducedMotionLabel = 'Gentle Motion';
+  static const String reducedMotionDesc =
+      'Calms floating lanterns and sparkles for extra comfort.';
+  static const String safetyTitle = 'Child-Safe Promise';
+  static const String safetyPoints =
+      '• Simple, friendly navigation for children\n'
+      '• No public chat or social messaging\n'
+      '• No ads and no personal data collection\n'
+      '• No complicated payments or hidden traps\n'
+      '• Positive, encouraging Kurdish cultural play';
+  static const String versionLabel = 'Phase 1 • Foundation Build';
+}
