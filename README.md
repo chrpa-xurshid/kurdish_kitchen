@@ -4,15 +4,22 @@
 
 A cozy, child-friendly 2D cartoon Kurdish cooking and restaurant management game built with **Flutter** (Web, Android, iOS).
 
-## Current Status: Phase 1 Complete
+## Current Status: Phase 2 Complete
 
 - Modular architecture: `core`, `features`, `models`, `services`, `game`, `shared`, `assets`
 - Custom 2D cartoon backgrounds, mascot chef, dish illustrations, and UI icons
 - Synthesized friendly looping background music & tactile SFX
 - Responsive Home Screen (mobile, tablet, desktop)
+- **Phase 2 Chef Wardrobe Studio**:
+  - Live animated cel-shaded 2D Kurdish chef avatar (`CustomPainter`) with breathing, blinking, waving & hop animations
+  - Traditional Kurdish outfits (`Rank & Çoxe`, `Kiras & Fîstan`, `Newroz Tunic`, `Kitchen Vest`)
+  - Headwear (`Chef Hat`, `Cemedanî Wrap`, `Golden Kûfik`, `Kilim Bandana`)
+  - Waist sashes (`Piştwên`), kitchen aprons, cooking tools (`Wooden Spoon`, `Çay Teapot`, `Bread Paddle`, `Golden Whisk`)
+  - Hair styles, skin tones, expressions, safe chef names, 1-tap Kurdish presets, and **Surprise!** randomizer
+  - Local persistence & live toggle to display your custom chef on the Home Screen
 - Connected screens:
   - **Play** → Restaurant Hub (starter Kurdish dishes & Adventure Roadmap)
-  - **Dress Up** → Chef Wardrobe palette preview (saved locally)
+  - **Dress Up** → Phase 2 Chef Wardrobe Studio
   - **Shop** → Upgrade Shop preview with category filters
   - **Settings** → Persisted audio controls, Gentle Motion toggle, and Child-Safe Promise
 
@@ -42,7 +49,7 @@ flutter build web --release
 ## Roadmap
 
 1. **Phase 1:** Foundation, architecture, theme, and responsive home screen *(Done)*
-2. **Phase 2:** Character design and Kurdish clothing customization
+2. **Phase 2:** Character design and Kurdish clothing customization *(Done)*
 3. **Phase 3:** Restaurant environment and kitchen design
 4. **Phase 4:** Cooking mechanics and traditional Kurdish recipes
 5. **Phase 5:** Customer orders, serving, and rewards

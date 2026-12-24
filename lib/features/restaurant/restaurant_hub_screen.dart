@@ -424,6 +424,7 @@ class _RoadmapTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isActive = phase.status == PhaseStatus.active;
+    final isDone = phase.status == PhaseStatus.completed;
     return Padding(
       padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
       child: Row(
@@ -435,16 +436,26 @@ class _RoadmapTile extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isActive ? AppColors.olive : AppColors.sand,
+              color: isDone
+                  ? AppColors.turquoise
+                  : isActive
+                      ? AppColors.olive
+                      : AppColors.sand,
               border: Border.all(color: AppColors.warmInk, width: 2.2),
             ),
-            child: Text(
-              '${phase.number}',
-              style: AppTextStyles.hudNumber(
-                fontSize: 16,
-                color: isActive ? AppColors.white : AppColors.warmInk,
-              ),
-            ),
+            child: isDone
+                ? const Icon(
+                    Icons.check_rounded,
+                    size: 18,
+                    color: AppColors.white,
+                  )
+                : Text(
+                    '${phase.number}',
+                    style: AppTextStyles.hudNumber(
+                      fontSize: 16,
+                      color: isActive ? AppColors.white : AppColors.warmInk,
+                    ),
+                  ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -459,7 +470,26 @@ class _RoadmapTile extends StatelessWidget {
                         style: AppTextStyles.label(fontSize: 15),
                       ),
                     ),
-                    if (isActive) ...[
+                    if (isDone) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.turquoise,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          'DONE',
+                          style: AppTextStyles.label(
+                            fontSize: 10,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                    ] else if (isActive) ...[
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(

@@ -1,5 +1,6 @@
 import 'package:kurdish_kitchen/main.dart';
 import 'package:kurdish_kitchen/models/audio_settings.dart';
+import 'package:kurdish_kitchen/models/chef_character_config.dart';
 import 'package:kurdish_kitchen/services/audio_service.dart';
 import 'package:kurdish_kitchen/services/game_state_service.dart';
 import 'package:kurdish_kitchen/services/storage_service.dart';
@@ -10,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 class _InMemoryStorageService extends StorageService {
   AudioSettings _settings = const AudioSettings(reducedMotion: true);
   String _outfitId = 'zagros_turquoise';
+  ChefCharacterConfig _character = const ChefCharacterConfig();
+  bool _useCustom = false;
 
   @override
   Future<AudioSettings> loadAudioSettings() async => _settings;
@@ -25,6 +28,22 @@ class _InMemoryStorageService extends StorageService {
   @override
   Future<void> saveSelectedOutfitId(String outfitId) async {
     _outfitId = outfitId;
+  }
+
+  @override
+  Future<ChefCharacterConfig> loadCharacterConfig() async => _character;
+
+  @override
+  Future<void> saveCharacterConfig(ChefCharacterConfig config) async {
+    _character = config;
+  }
+
+  @override
+  Future<bool> loadUseCustomAvatar() async => _useCustom;
+
+  @override
+  Future<void> saveUseCustomAvatar(bool value) async {
+    _useCustom = value;
   }
 }
 
@@ -105,13 +124,15 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
 
-    // 2. Open Wardrobe Preview and pick Newroz Saffron
+    // 2. Open Phase 2 Chef Wardrobe and select Kiras & Fîstan
     await tester.tap(find.text('Dress Up'));
     await tester.pumpAndSettle();
     expect(find.text('Chef Wardrobe'), findsOneWidget);
-    await tester.tap(find.text('Newroz Saffron'));
+    await tester.tap(find.text('Kiras & Fîstan'));
     await tester.pumpAndSettle();
-    expect(state.progress.selectedOutfitId, 'newroz_saffron');
+    await tester.tap(find.text('Save Look'));
+    await tester.pumpAndSettle();
+    expect(state.characterConfig.outfitStyle.label, 'Kiras & Fîstan');
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
 

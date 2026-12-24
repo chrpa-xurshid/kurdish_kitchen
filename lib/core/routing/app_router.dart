@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../../features/character/wardrobe_preview_screen.dart';
+import '../../features/character/wardrobe_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/restaurant/restaurant_hub_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -26,7 +26,7 @@ class AppRouter {
         page = RestaurantHubScreen(gameState: gameState);
         break;
       case wardrobe:
-        page = WardrobePreviewScreen(gameState: gameState);
+        page = WardrobeScreen(gameState: gameState);
         break;
       case shop:
         page = ShopPreviewScreen(gameState: gameState);

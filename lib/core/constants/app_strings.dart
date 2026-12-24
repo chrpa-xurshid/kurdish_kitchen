@@ -16,14 +16,14 @@ class AppStrings {
   // Restaurant hub
   static const String restaurantTitle = 'My Kurdish Restaurant';
   static const String restaurantSubtitle =
-      'Phase 1 Home Base — Cooking & Customers arrive next!';
+      'Phase 2 Wardrobe Ready — Restaurant & Kitchen play arrives in Phase 3!';
   static const String starterMenuTitle = 'Starter Menu Preview';
   static const String roadmapTitle = 'Adventure Roadmap';
 
-  // Wardrobe preview
+  // Wardrobe (Phase 2)
   static const String wardrobeTitle = 'Chef Wardrobe';
   static const String wardrobeSubtitle =
-      'Choose a festive Kurdish color palette preview. Full customization unlocks in Phase 2!';
+      'Design your Kurdish chef! Mix outfits, sashes, headwear, colors & cooking tools.';
 
   // Shop preview
   static const String shopTitle = 'Restaurant Shop';
@@ -46,5 +46,5 @@ class AppStrings {
       '• No ads and no personal data collection\n'
       '• No complicated payments or hidden traps\n'
       '• Positive, encouraging Kurdish cultural play';
-  static const String versionLabel = 'Phase 1 • Foundation Build';
+  static const String versionLabel = 'Phase 2 • Kurdish Chef Studio';
 }

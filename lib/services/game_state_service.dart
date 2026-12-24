@@ -1,10 +1,12 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/audio_settings.dart';
+import '../models/chef_character_config.dart';
 import '../models/player_progress.dart';
 import 'audio_service.dart';
 import 'storage_service.dart';
 
-/// Central reactive state controller for Phase 1.
+/// Central reactive state controller for Phase 1 & Phase 2.
 /// Keeps business logic cleanly separated from widget trees.
 class GameStateService extends ChangeNotifier {
   GameStateService({
@@ -18,18 +20,26 @@ class GameStateService extends ChangeNotifier {
 
   AudioSettings _settings = const AudioSettings();
   PlayerProgress _progress = const PlayerProgress();
+  ChefCharacterConfig _characterConfig = const ChefCharacterConfig();
+  bool _useCustomAvatarOnHome = false;
   bool _initialized = false;
 
   AudioSettings get settings => _settings;
   PlayerProgress get progress => _progress;
+  ChefCharacterConfig get characterConfig => _characterConfig;
+  bool get useCustomAvatarOnHome => _useCustomAvatarOnHome;
   bool get isInitialized => _initialized;
   AudioService get audio => _audio;
 
   Future<void> initialize() async {
     final loadedSettings = await _storage.loadAudioSettings();
     final outfitId = await _storage.loadSelectedOutfitId();
+    final loadedCharacter = await _storage.loadCharacterConfig();
+    final useCustom = await _storage.loadUseCustomAvatar();
     _settings = loadedSettings;
     _progress = _progress.copyWith(selectedOutfitId: outfitId);
+    _characterConfig = loadedCharacter;
+    _useCustomAvatarOnHome = useCustom;
     _audio.applySettings(_settings);
     _initialized = true;
     notifyListeners();
@@ -45,8 +55,8 @@ class GameStateService extends ChangeNotifier {
     );
     _audio.applySettings(_settings);
     if (!shouldMute) {
-      await _audio.unlockAndStartMusic();
-      await _audio.playToggle();
+      unawaited(_audio.unlockAndStartMusic());
+      unawaited(_audio.playToggle());
     }
     await _storage.saveAudioSettings(_settings);
     notifyListeners();
@@ -56,9 +66,9 @@ class GameStateService extends ChangeNotifier {
     _settings = _settings.copyWith(musicEnabled: value);
     _audio.applySettings(_settings);
     if (value) {
-      await _audio.unlockAndStartMusic();
+      unawaited(_audio.unlockAndStartMusic());
     }
-    await _audio.playToggle();
+    unawaited(_audio.playToggle());
     await _storage.saveAudioSettings(_settings);
     notifyListeners();
   }
@@ -67,7 +77,7 @@ class GameStateService extends ChangeNotifier {
     _settings = _settings.copyWith(sfxEnabled: value);
     _audio.applySettings(_settings);
     if (value) {
-      await _audio.playToggle();
+      unawaited(_audio.playToggle());
     }
     await _storage.saveAudioSettings(_settings);
     notifyListeners();
@@ -89,7 +99,7 @@ class GameStateService extends ChangeNotifier {
 
   Future<void> setReducedMotion(bool value) async {
     _settings = _settings.copyWith(reducedMotion: value);
-    await _audio.playToggle();
+    unawaited(_audio.playToggle());
     await _storage.saveAudioSettings(_settings);
     notifyListeners();
   }
@@ -97,8 +107,29 @@ class GameStateService extends ChangeNotifier {
   Future<void> selectOutfitPreview(String outfitId) async {
     if (_progress.selectedOutfitId == outfitId) return;
     _progress = _progress.copyWith(selectedOutfitId: outfitId);
-    await _audio.playSparkle();
+    unawaited(_audio.playSparkle());
     await _storage.saveSelectedOutfitId(outfitId);
+    notifyListeners();
+  }
+
+  /// Saves the player's customized Kurdish chef and shows it live on the Home Screen.
+  Future<void> saveCharacterConfig(
+    ChefCharacterConfig config, {
+    bool showOnHome = true,
+  }) async {
+    _characterConfig = config;
+    _useCustomAvatarOnHome = showOnHome;
+    unawaited(_audio.playStartChime());
+    await _storage.saveCharacterConfig(config);
+    await _storage.saveUseCustomAvatar(showOnHome);
+    notifyListeners();
+  }
+
+  /// Switches Home Screen between the live custom chef avatar and the classic illustrated mascot.
+  Future<void> setUseCustomAvatarOnHome(bool value) async {
+    _useCustomAvatarOnHome = value;
+    unawaited(_audio.playToggle());
+    await _storage.saveUseCustomAvatar(value);
     notifyListeners();
   }
 

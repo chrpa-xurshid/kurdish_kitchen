@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/audio_settings.dart';
+import '../models/chef_character_config.dart';
 
-/// Persists player settings and lightweight progress locally on device.
+/// Persists player settings and lightweight customization locally on device.
 /// Collects zero personal data (child-friendly by design).
 class StorageService {
   static const String _musicEnabledKey = 'kk_music_enabled';
@@ -10,6 +12,8 @@ class StorageService {
   static const String _sfxVolumeKey = 'kk_sfx_volume';
   static const String _reducedMotionKey = 'kk_reduced_motion';
   static const String _selectedOutfitKey = 'kk_selected_outfit';
+  static const String _characterConfigKey = 'kk_character_config_v2';
+  static const String _useCustomAvatarKey = 'kk_use_custom_avatar';
 
   Future<AudioSettings> loadAudioSettings() async {
     try {
@@ -52,6 +56,48 @@ class StorageService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_selectedOutfitKey, outfitId);
+    } catch (_) {
+      // Gracefully ignore storage errors.
+    }
+  }
+
+  Future<ChefCharacterConfig> loadCharacterConfig() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_characterConfigKey);
+      if (raw == null || raw.isEmpty) return const ChefCharacterConfig();
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return ChefCharacterConfig.fromJson(decoded);
+      }
+      return const ChefCharacterConfig();
+    } catch (_) {
+      return const ChefCharacterConfig();
+    }
+  }
+
+  Future<void> saveCharacterConfig(ChefCharacterConfig config) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_characterConfigKey, jsonEncode(config.toJson()));
+    } catch (_) {
+      // Gracefully ignore storage errors.
+    }
+  }
+
+  Future<bool> loadUseCustomAvatar() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_useCustomAvatarKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> saveUseCustomAvatar(bool value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_useCustomAvatarKey, value);
     } catch (_) {
       // Gracefully ignore storage errors.
     }

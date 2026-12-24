@@ -1,5 +1,5 @@
 /// Status of each planned development phase shown in the Adventure Roadmap.
-enum PhaseStatus { active, upcoming }
+enum PhaseStatus { completed, active, upcoming }
 
 class GamePhase {
   const GamePhase({

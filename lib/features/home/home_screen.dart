@@ -5,6 +5,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/responsive.dart';
+import '../../models/chef_character_config.dart';
 import '../../services/game_state_service.dart';
 import '../../shared/widgets/animated_logo.dart';
 import '../../shared/widgets/floating_particles.dart';
@@ -89,6 +90,8 @@ class HomeScreen extends StatelessWidget {
                             return _WideHomeLayout(
                               animate: animate,
                               maxHeight: constraints.maxHeight,
+                              useCustomAvatar: gameState.useCustomAvatarOnHome,
+                              characterConfig: gameState.characterConfig,
                               onTapChef: () {
                                 gameState.ensureMusicRunning();
                                 gameState.audio.playSparkle();
@@ -109,6 +112,8 @@ class HomeScreen extends StatelessWidget {
                           return _CompactHomeLayout(
                             animate: animate,
                             maxHeight: constraints.maxHeight,
+                            useCustomAvatar: gameState.useCustomAvatarOnHome,
+                            characterConfig: gameState.characterConfig,
                             onTapChef: () {
                               gameState.ensureMusicRunning();
                               gameState.audio.playSparkle();
@@ -163,6 +168,8 @@ class _WideHomeLayout extends StatelessWidget {
   const _WideHomeLayout({
     required this.animate,
     required this.maxHeight,
+    required this.useCustomAvatar,
+    required this.characterConfig,
     required this.onTapChef,
     required this.onPlay,
     required this.onWardrobe,
@@ -172,6 +179,8 @@ class _WideHomeLayout extends StatelessWidget {
 
   final bool animate;
   final double maxHeight;
+  final bool useCustomAvatar;
+  final ChefCharacterConfig characterConfig;
   final VoidCallback onTapChef;
   final VoidCallback onPlay;
   final VoidCallback onWardrobe;
@@ -214,6 +223,8 @@ class _WideHomeLayout extends StatelessWidget {
                 child: ChefMascotStage(
                   animate: animate,
                   maxHeight: chefHeight,
+                  useCustomAvatar: useCustomAvatar,
+                  characterConfig: characterConfig,
                   onTapChef: onTapChef,
                 ),
               ),
@@ -229,6 +240,8 @@ class _CompactHomeLayout extends StatelessWidget {
   const _CompactHomeLayout({
     required this.animate,
     required this.maxHeight,
+    required this.useCustomAvatar,
+    required this.characterConfig,
     required this.onTapChef,
     required this.onPlay,
     required this.onWardrobe,
@@ -238,6 +251,8 @@ class _CompactHomeLayout extends StatelessWidget {
 
   final bool animate;
   final double maxHeight;
+  final bool useCustomAvatar;
+  final ChefCharacterConfig characterConfig;
   final VoidCallback onTapChef;
   final VoidCallback onPlay;
   final VoidCallback onWardrobe;
@@ -259,6 +274,8 @@ class _CompactHomeLayout extends StatelessWidget {
             ChefMascotStage(
               animate: animate,
               maxHeight: chefHeight,
+              useCustomAvatar: useCustomAvatar,
+              characterConfig: characterConfig,
               onTapChef: onTapChef,
             ),
             const SizedBox(height: 14),

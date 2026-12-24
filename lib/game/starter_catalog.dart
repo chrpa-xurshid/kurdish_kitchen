@@ -216,13 +216,13 @@ class StarterCatalog {
       number: 1,
       title: 'Foundation & Home Screen',
       summary: 'Architecture, theme, custom art, audio, and responsive UI.',
-      status: PhaseStatus.active,
+      status: PhaseStatus.completed,
     ),
     GamePhase(
       number: 2,
       title: 'Chef Character & Wardrobe',
       summary: 'Interactive Kurdish clothing customization and animations.',
-      status: PhaseStatus.upcoming,
+      status: PhaseStatus.active,
     ),
     GamePhase(
       number: 3,
