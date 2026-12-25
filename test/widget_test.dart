@@ -55,6 +55,25 @@ class _InMemoryStorageService extends StorageService {
   Future<void> saveRestaurantLighting(RestaurantLighting lighting) async {
     _lighting = lighting;
   }
+
+  int _coins = 120;
+  int _stars = 3;
+  int _dishesCooked = 0;
+
+  @override
+  Future<({int coins, int stars, int dishesCooked})> loadProgressCounters() async =>
+      (coins: _coins, stars: _stars, dishesCooked: _dishesCooked);
+
+  @override
+  Future<void> saveProgressCounters({
+    required int coins,
+    required int stars,
+    required int dishesCooked,
+  }) async {
+    _coins = coins;
+    _stars = stars;
+    _dishesCooked = dishesCooked;
+  }
 }
 
 void main() {

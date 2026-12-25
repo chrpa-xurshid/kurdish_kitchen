@@ -16,11 +16,15 @@ class StationDetailSheet extends StatelessWidget {
     required this.station,
     required this.onClose,
     this.onRingBell,
+    this.onCookNow,
+    this.cookButtonLabel,
   });
 
   final RestaurantStation station;
   final VoidCallback onClose;
   final VoidCallback? onRingBell;
+  final VoidCallback? onCookNow;
+  final String? cookButtonLabel;
 
   DishItem? get _linkedDish {
     final id = station.linkedDishId;
@@ -155,6 +159,20 @@ class StationDetailSheet extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 18),
+                    if (onCookNow != null) ...[
+                      CartoonButton(
+                        label: cookButtonLabel ?? 'Cook Now!',
+                        icon: Icons.soup_kitchen_rounded,
+                        topColor: AppColors.oliveLight,
+                        baseColor: AppColors.olive,
+                        depthColor: AppColors.oliveDark,
+                        height: 52,
+                        fontSize: 18,
+                        expand: true,
+                        onPressed: onCookNow!,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     if (onRingBell != null) ...[
                       CartoonButton(
                         label: 'Ring Service Bell!',
@@ -171,11 +189,17 @@ class StationDetailSheet extends StatelessWidget {
                       const SizedBox(height: 10),
                     ],
                     CartoonButton(
-                      label: 'Awesome!',
+                      label: onCookNow != null ? 'Close' : 'Awesome!',
                       icon: Icons.check_rounded,
-                      topColor: AppColors.oliveLight,
-                      baseColor: AppColors.olive,
-                      depthColor: AppColors.oliveDark,
+                      topColor: onCookNow != null
+                          ? AppColors.turquoiseLight
+                          : AppColors.oliveLight,
+                      baseColor: onCookNow != null
+                          ? AppColors.turquoise
+                          : AppColors.olive,
+                      depthColor: onCookNow != null
+                          ? AppColors.turquoiseDark
+                          : AppColors.oliveDark,
                       height: 50,
                       fontSize: 17,
                       expand: true,

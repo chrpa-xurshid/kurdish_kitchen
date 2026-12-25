@@ -2,12 +2,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/audio_settings.dart';
 import '../models/chef_character_config.dart';
+import '../models/cooking_recipe.dart';
 import '../models/player_progress.dart';
 import '../models/restaurant_station.dart';
 import 'audio_service.dart';
 import 'storage_service.dart';
 
-/// Central reactive state controller for Phases 1–3.
+/// Central reactive state controller for Phases 1–4.
 /// Keeps business logic cleanly separated from widget trees.
 class GameStateService extends ChangeNotifier {
   GameStateService({
@@ -40,8 +41,14 @@ class GameStateService extends ChangeNotifier {
     final loadedCharacter = await _storage.loadCharacterConfig();
     final useCustom = await _storage.loadUseCustomAvatar();
     final loadedLighting = await _storage.loadRestaurantLighting();
+    final counters = await _storage.loadProgressCounters();
     _settings = loadedSettings;
-    _progress = _progress.copyWith(selectedOutfitId: outfitId);
+    _progress = _progress.copyWith(
+      selectedOutfitId: outfitId,
+      coins: counters.coins,
+      stars: counters.stars,
+      dishesCooked: counters.dishesCooked,
+    );
     _characterConfig = loadedCharacter;
     _useCustomAvatarOnHome = useCustom;
     _lighting = loadedLighting;
@@ -144,6 +151,30 @@ class GameStateService extends ChangeNotifier {
     unawaited(_audio.playToggle());
     await _storage.saveRestaurantLighting(_lighting);
     notifyListeners();
+  }
+
+  /// Records a completed Kurdish recipe, awarding coins and a bonus star every 3 dishes.
+  Future<({int coinsEarned, int starsEarned})> recordDishCooked(
+    CookingRecipe recipe,
+  ) async {
+    final nextDishes = _progress.dishesCooked + 1;
+    final bonusStar = (nextDishes % 3 == 0) ? 1 : 0;
+    final nextCoins = _progress.coins + recipe.coinReward;
+    final nextStars = _progress.stars + bonusStar;
+
+    _progress = _progress.copyWith(
+      coins: nextCoins,
+      stars: nextStars,
+      dishesCooked: nextDishes,
+    );
+    unawaited(_audio.playBell());
+    await _storage.saveProgressCounters(
+      coins: nextCoins,
+      stars: nextStars,
+      dishesCooked: nextDishes,
+    );
+    notifyListeners();
+    return (coinsEarned: recipe.coinReward, starsEarned: bonusStar);
   }
 
   @override

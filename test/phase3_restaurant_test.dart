@@ -56,6 +56,25 @@ class _InMemoryStorage extends StorageService {
   Future<void> saveRestaurantLighting(RestaurantLighting lighting) async {
     _lighting = lighting;
   }
+
+  int _coins = 120;
+  int _stars = 3;
+  int _dishesCooked = 0;
+
+  @override
+  Future<({int coins, int stars, int dishesCooked})> loadProgressCounters() async =>
+      (coins: _coins, stars: _stars, dishesCooked: _dishesCooked);
+
+  @override
+  Future<void> saveProgressCounters({
+    required int coins,
+    required int stars,
+    required int dishesCooked,
+  }) async {
+    _coins = coins;
+    _stars = stars;
+    _dishesCooked = dishesCooked;
+  }
 }
 
 void main() {
@@ -133,11 +152,11 @@ void main() {
       findsOneWidget,
     );
 
-    // Switch to Roadmap tab and verify Phase 3 is CURRENT
+    // Switch to Roadmap tab and verify Phases 1-3 are DONE and Phase 4 is CURRENT
     await tester.tap(find.text('Roadmap'));
     await tester.pumpAndSettle();
     expect(find.text('Adventure Roadmap'), findsOneWidget);
-    expect(find.text('DONE'), findsNWidgets(2));
+    expect(find.text('DONE'), findsNWidgets(3));
     expect(find.text('CURRENT'), findsOneWidget);
   });
 

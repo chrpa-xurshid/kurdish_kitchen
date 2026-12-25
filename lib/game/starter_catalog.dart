@@ -228,13 +228,13 @@ class StarterCatalog {
       number: 3,
       title: 'Restaurant & Kitchen',
       summary: 'Playable 2D dining hall, stations, and interactive counters.',
-      status: PhaseStatus.active,
+      status: PhaseStatus.completed,
     ),
     GamePhase(
       number: 4,
       title: 'Kurdish Cooking Mechanics',
       summary: 'Step-by-step chopping, rolling, grilling, and pouring games.',
-      status: PhaseStatus.upcoming,
+      status: PhaseStatus.active,
     ),
     GamePhase(
       number: 5,

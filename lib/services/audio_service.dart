@@ -64,6 +64,16 @@ class AudioService {
 
   Future<void> playSparkle() => _playSfx(AppAssets.sfxSparkle);
 
+  Future<void> playChop() => _playSfx(AppAssets.sfxChop);
+
+  Future<void> playStir() => _playSfx(AppAssets.sfxStir);
+
+  Future<void> playSizzle() => _playSfx(AppAssets.sfxSizzle);
+
+  Future<void> playPour() => _playSfx(AppAssets.sfxPour);
+
+  Future<void> playBell() => _playSfx(AppAssets.sfxBell);
+
   Future<void> _playSfx(String assetPath) async {
     if (!enabled ||
         _isDisposed ||

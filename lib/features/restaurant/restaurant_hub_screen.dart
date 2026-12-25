@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/routing/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../game/cooking_recipes.dart';
 import '../../game/game_phase.dart';
 import '../../game/starter_catalog.dart';
+import '../../models/cooking_recipe.dart';
 import '../../models/dish_item.dart';
 import '../../models/restaurant_station.dart';
 import '../../services/game_state_service.dart';
 import '../../shared/widgets/cartoon_button.dart';
 import '../../shared/widgets/cartoon_card.dart';
 import '../../shared/widgets/cartoon_scaffold.dart';
+import '../../shared/widgets/cooking_art_painter.dart';
 import '../../shared/widgets/kurdish_pattern_painter.dart';
 import '../../shared/widgets/resource_pill.dart';
 import 'widgets/restaurant_scene.dart';
@@ -41,14 +45,26 @@ class RestaurantHubScreen extends StatefulWidget {
 class _RestaurantHubScreenState extends State<RestaurantHubScreen> {
   _HubSection _section = _HubSection.scene;
 
+  void _openCooking(BuildContext context, CookingRecipe recipe) {
+    widget.gameState.audio.playStartChime();
+    Navigator.of(context).pushNamed(AppRouter.cooking, arguments: recipe);
+  }
+
   void _openDishSheet(BuildContext context, DishItem dish) {
     widget.gameState.audio.playButtonTap();
+    final recipe = CookingRecipes.byDishId(dish.id);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => _DishDetailSheet(
         dish: dish,
+        onCookNow: recipe != null
+            ? () {
+                Navigator.of(ctx).pop();
+                _openCooking(context, recipe);
+              }
+            : null,
         onClose: () {
           widget.gameState.audio.playButtonTap();
           Navigator.of(ctx).pop();
@@ -59,15 +75,23 @@ class _RestaurantHubScreenState extends State<RestaurantHubScreen> {
 
   void _openStationSheet(BuildContext context, RestaurantStation station) {
     widget.gameState.audio.playButtonTap();
+    final recipe = CookingRecipes.byDishId(station.linkedDishId);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => StationDetailSheet(
         station: station,
+        cookButtonLabel: recipe != null ? 'Cook ${recipe.name}!' : null,
+        onCookNow: recipe != null
+            ? () {
+                Navigator.of(ctx).pop();
+                _openCooking(context, recipe);
+              }
+            : null,
         onRingBell: station.kind == StationKind.servingCounter
             ? () {
-                widget.gameState.audio.playStartChime();
+                widget.gameState.audio.playBell();
                 Navigator.of(ctx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -305,6 +329,7 @@ class _DishPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final playable = CookingRecipes.byDishId(dish.id) != null;
     return GestureDetector(
       onTap: onTap,
       child: MouseRegion(
@@ -318,7 +343,7 @@ class _DishPreviewCard extends StatelessWidget {
                 width: double.infinity,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: dish.isStarter
+                  color: playable
                       ? AppColors.saffronLight.withValues(alpha: 0.35)
                       : AppColors.sand.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(18),
@@ -335,11 +360,13 @@ class _DishPreviewCard extends StatelessWidget {
                           fit: BoxFit.contain,
                         ),
                       )
-                    : Icon(
-                        Icons.restaurant_rounded,
-                        size: 46,
-                        color: AppColors.warmInkSoft.withValues(alpha: 0.65),
-                      ),
+                    : dish.id == 'kebab'
+                        ? const KebabPlatterArt(size: 108)
+                        : Icon(
+                            Icons.restaurant_rounded,
+                            size: 46,
+                            color: AppColors.warmInkSoft.withValues(alpha: 0.65),
+                          ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -362,17 +389,17 @@ class _DishPreviewCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: dish.isStarter ? AppColors.olive : AppColors.sand,
+                  color: playable ? AppColors.olive : AppColors.sand,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.warmInk, width: 1.8),
                 ),
                 child: Text(
-                  dish.isStarter
-                      ? 'Starter • +${dish.coinReward} coins'
+                  playable
+                      ? 'Cook • +${dish.coinReward} coins'
                       : 'Phase ${dish.unlockPhase}',
                   style: AppTextStyles.label(
                     fontSize: 12,
-                    color: dish.isStarter ? AppColors.white : AppColors.warmInk,
+                    color: playable ? AppColors.white : AppColors.warmInk,
                   ),
                 ),
               ),
@@ -385,10 +412,15 @@ class _DishPreviewCard extends StatelessWidget {
 }
 
 class _DishDetailSheet extends StatelessWidget {
-  const _DishDetailSheet({required this.dish, required this.onClose});
+  const _DishDetailSheet({
+    required this.dish,
+    required this.onClose,
+    this.onCookNow,
+  });
 
   final DishItem dish;
   final VoidCallback onClose;
+  final VoidCallback? onCookNow;
 
   @override
   Widget build(BuildContext context) {
@@ -412,6 +444,8 @@ class _DishDetailSheet extends StatelessWidget {
                           fit: BoxFit.contain,
                         ),
                       )
+                    else if (dish.id == 'kebab')
+                      const KebabPlatterArt(size: 150)
                     else
                       Container(
                         width: 90,
@@ -453,7 +487,9 @@ class _DishDetailSheet extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Planned Cooking Steps (Phase ${dish.unlockPhase}):',
+                        onCookNow != null
+                            ? 'Cooking Steps (Ready to Cook!):'
+                            : 'Planned Cooking Steps (Phase ${dish.unlockPhase}):',
                         style: AppTextStyles.label(fontSize: 15),
                       ),
                     ),
@@ -492,14 +528,28 @@ class _DishDetailSheet extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(height: 18),
+                    if (onCookNow != null) ...[
+                      CartoonButton(
+                        label: 'Cook Now!',
+                        icon: Icons.soup_kitchen_rounded,
+                        topColor: AppColors.oliveLight,
+                        baseColor: AppColors.olive,
+                        depthColor: AppColors.oliveDark,
+                        height: 54,
+                        fontSize: 19,
+                        expand: true,
+                        onPressed: onCookNow!,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     CartoonButton(
                       label: 'Got It!',
                       icon: Icons.check_rounded,
                       topColor: AppColors.turquoiseLight,
                       baseColor: AppColors.turquoise,
                       depthColor: AppColors.turquoiseDark,
-                      height: 52,
-                      fontSize: 18,
+                      height: 50,
+                      fontSize: 17,
                       expand: true,
                       onPressed: onClose,
                     ),

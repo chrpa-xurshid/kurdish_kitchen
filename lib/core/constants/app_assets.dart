@@ -25,4 +25,9 @@ class AppAssets {
   static const String sfxPlayChime = 'audio/sfx/play_chime.wav';
   static const String sfxToggle = 'audio/sfx/toggle.wav';
   static const String sfxSparkle = 'audio/sfx/sparkle.wav';
+  static const String sfxChop = 'audio/sfx/chop.wav';
+  static const String sfxStir = 'audio/sfx/stir.wav';
+  static const String sfxSizzle = 'audio/sfx/sizzle.wav';
+  static const String sfxPour = 'audio/sfx/pour.wav';
+  static const String sfxBell = 'audio/sfx/bell.wav';
 }

@@ -16,6 +16,37 @@ class StorageService {
   static const String _characterConfigKey = 'kk_character_config_v2';
   static const String _useCustomAvatarKey = 'kk_use_custom_avatar';
   static const String _lightingKey = 'kk_restaurant_lighting';
+  static const String _coinsKey = 'kk_coins';
+  static const String _starsKey = 'kk_stars';
+  static const String _dishesCookedKey = 'kk_dishes_cooked';
+
+  Future<({int coins, int stars, int dishesCooked})> loadProgressCounters() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (
+        coins: prefs.getInt(_coinsKey) ?? 120,
+        stars: prefs.getInt(_starsKey) ?? 3,
+        dishesCooked: prefs.getInt(_dishesCookedKey) ?? 0,
+      );
+    } catch (_) {
+      return (coins: 120, stars: 3, dishesCooked: 0);
+    }
+  }
+
+  Future<void> saveProgressCounters({
+    required int coins,
+    required int stars,
+    required int dishesCooked,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_coinsKey, coins);
+      await prefs.setInt(_starsKey, stars);
+      await prefs.setInt(_dishesCookedKey, dishesCooked);
+    } catch (_) {
+      // Gracefully ignore storage errors.
+    }
+  }
 
   Future<AudioSettings> loadAudioSettings() async {
     try {
