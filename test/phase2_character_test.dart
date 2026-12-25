@@ -5,6 +5,7 @@ import 'package:kurdish_kitchen/game/character_catalog.dart';
 import 'package:kurdish_kitchen/main.dart';
 import 'package:kurdish_kitchen/models/audio_settings.dart';
 import 'package:kurdish_kitchen/models/chef_character_config.dart';
+import 'package:kurdish_kitchen/models/restaurant_station.dart';
 import 'package:kurdish_kitchen/services/audio_service.dart';
 import 'package:kurdish_kitchen/services/game_state_service.dart';
 import 'package:kurdish_kitchen/services/storage_service.dart';
@@ -15,6 +16,7 @@ class _InMemoryStorage extends StorageService {
   String _outfitId = 'zagros_turquoise';
   ChefCharacterConfig _config = const ChefCharacterConfig();
   bool _useCustom = false;
+  RestaurantLighting _lighting = RestaurantLighting.morning;
 
   @override
   Future<AudioSettings> loadAudioSettings() async => _settings;
@@ -46,6 +48,14 @@ class _InMemoryStorage extends StorageService {
   @override
   Future<void> saveUseCustomAvatar(bool value) async {
     _useCustom = value;
+  }
+
+  @override
+  Future<RestaurantLighting> loadRestaurantLighting() async => _lighting;
+
+  @override
+  Future<void> saveRestaurantLighting(RestaurantLighting lighting) async {
+    _lighting = lighting;
   }
 }
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/audio_settings.dart';
 import '../models/chef_character_config.dart';
+import '../models/restaurant_station.dart';
 
 /// Persists player settings and lightweight customization locally on device.
 /// Collects zero personal data (child-friendly by design).
@@ -14,6 +15,7 @@ class StorageService {
   static const String _selectedOutfitKey = 'kk_selected_outfit';
   static const String _characterConfigKey = 'kk_character_config_v2';
   static const String _useCustomAvatarKey = 'kk_use_custom_avatar';
+  static const String _lightingKey = 'kk_restaurant_lighting';
 
   Future<AudioSettings> loadAudioSettings() async {
     try {
@@ -98,6 +100,30 @@ class StorageService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_useCustomAvatarKey, value);
+    } catch (_) {
+      // Gracefully ignore storage errors.
+    }
+  }
+
+  Future<RestaurantLighting> loadRestaurantLighting() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_lightingKey);
+      if (raw != null) {
+        for (final mode in RestaurantLighting.values) {
+          if (mode.name == raw) return mode;
+        }
+      }
+      return RestaurantLighting.morning;
+    } catch (_) {
+      return RestaurantLighting.morning;
+    }
+  }
+
+  Future<void> saveRestaurantLighting(RestaurantLighting lighting) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_lightingKey, lighting.name);
     } catch (_) {
       // Gracefully ignore storage errors.
     }

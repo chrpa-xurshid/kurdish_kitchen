@@ -3,10 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../models/audio_settings.dart';
 import '../models/chef_character_config.dart';
 import '../models/player_progress.dart';
+import '../models/restaurant_station.dart';
 import 'audio_service.dart';
 import 'storage_service.dart';
 
-/// Central reactive state controller for Phase 1 & Phase 2.
+/// Central reactive state controller for Phases 1–3.
 /// Keeps business logic cleanly separated from widget trees.
 class GameStateService extends ChangeNotifier {
   GameStateService({
@@ -22,12 +23,14 @@ class GameStateService extends ChangeNotifier {
   PlayerProgress _progress = const PlayerProgress();
   ChefCharacterConfig _characterConfig = const ChefCharacterConfig();
   bool _useCustomAvatarOnHome = false;
+  RestaurantLighting _lighting = RestaurantLighting.morning;
   bool _initialized = false;
 
   AudioSettings get settings => _settings;
   PlayerProgress get progress => _progress;
   ChefCharacterConfig get characterConfig => _characterConfig;
   bool get useCustomAvatarOnHome => _useCustomAvatarOnHome;
+  RestaurantLighting get lighting => _lighting;
   bool get isInitialized => _initialized;
   AudioService get audio => _audio;
 
@@ -36,10 +39,12 @@ class GameStateService extends ChangeNotifier {
     final outfitId = await _storage.loadSelectedOutfitId();
     final loadedCharacter = await _storage.loadCharacterConfig();
     final useCustom = await _storage.loadUseCustomAvatar();
+    final loadedLighting = await _storage.loadRestaurantLighting();
     _settings = loadedSettings;
     _progress = _progress.copyWith(selectedOutfitId: outfitId);
     _characterConfig = loadedCharacter;
     _useCustomAvatarOnHome = useCustom;
+    _lighting = loadedLighting;
     _audio.applySettings(_settings);
     _initialized = true;
     notifyListeners();
@@ -130,6 +135,14 @@ class GameStateService extends ChangeNotifier {
     _useCustomAvatarOnHome = value;
     unawaited(_audio.playToggle());
     await _storage.saveUseCustomAvatar(value);
+    notifyListeners();
+  }
+
+  /// Cycles restaurant ambiance between Morning Sun, Golden Sunset, and Lantern Night.
+  Future<void> cycleLighting() async {
+    _lighting = _lighting.next;
+    unawaited(_audio.playToggle());
+    await _storage.saveRestaurantLighting(_lighting);
     notifyListeners();
   }
 

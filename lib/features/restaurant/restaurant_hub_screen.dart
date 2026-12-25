@@ -6,22 +6,43 @@ import '../../core/theme/app_text_styles.dart';
 import '../../game/game_phase.dart';
 import '../../game/starter_catalog.dart';
 import '../../models/dish_item.dart';
+import '../../models/restaurant_station.dart';
 import '../../services/game_state_service.dart';
 import '../../shared/widgets/cartoon_button.dart';
 import '../../shared/widgets/cartoon_card.dart';
 import '../../shared/widgets/cartoon_scaffold.dart';
 import '../../shared/widgets/kurdish_pattern_painter.dart';
 import '../../shared/widgets/resource_pill.dart';
+import 'widgets/restaurant_scene.dart';
+import 'widgets/station_detail_sheet.dart';
 
-/// Phase 1 Restaurant Home Base: showcases the custom illustrated restaurant interior,
-/// interactive starter dish recipe cards, and the 8-phase Adventure Roadmap.
-class RestaurantHubScreen extends StatelessWidget {
+/// Top view switcher inside the Restaurant Hub.
+enum _HubSection {
+  scene('Restaurant', Icons.storefront_rounded),
+  menu('Menu Preview', Icons.restaurant_menu_rounded),
+  roadmap('Roadmap', Icons.map_rounded);
+
+  const _HubSection(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+/// Phase 3 Restaurant Hub: brings together the live interactive 2D Kurdish restaurant
+/// and kitchen scene, starter dish previews, and the 8-phase Adventure Roadmap.
+class RestaurantHubScreen extends StatefulWidget {
   const RestaurantHubScreen({super.key, required this.gameState});
 
   final GameStateService gameState;
 
+  @override
+  State<RestaurantHubScreen> createState() => _RestaurantHubScreenState();
+}
+
+class _RestaurantHubScreenState extends State<RestaurantHubScreen> {
+  _HubSection _section = _HubSection.scene;
+
   void _openDishSheet(BuildContext context, DishItem dish) {
-    gameState.audio.playButtonTap();
+    widget.gameState.audio.playButtonTap();
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -29,7 +50,50 @@ class RestaurantHubScreen extends StatelessWidget {
       builder: (ctx) => _DishDetailSheet(
         dish: dish,
         onClose: () {
-          gameState.audio.playButtonTap();
+          widget.gameState.audio.playButtonTap();
+          Navigator.of(ctx).pop();
+        },
+      ),
+    );
+  }
+
+  void _openStationSheet(BuildContext context, RestaurantStation station) {
+    widget.gameState.audio.playButtonTap();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => StationDetailSheet(
+        station: station,
+        onRingBell: station.kind == StationKind.servingCounter
+            ? () {
+                widget.gameState.audio.playStartChime();
+                Navigator.of(ctx).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    backgroundColor: AppColors.saffron,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: const BorderSide(
+                        color: AppColors.warmInk,
+                        width: 2.2,
+                      ),
+                    ),
+                    content: Text(
+                      'Ding-ding! Order bell is ready for Phase 5 guests!',
+                      style: AppTextStyles.label(
+                        fontSize: 15,
+                        color: AppColors.warmInk,
+                      ),
+                    ),
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              }
+            : null,
+        onClose: () {
+          widget.gameState.audio.playButtonTap();
           Navigator.of(ctx).pop();
         },
       ),
@@ -39,13 +103,15 @@ class RestaurantHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: gameState,
+      listenable: widget.gameState,
       builder: (context, _) {
+        final animate = !widget.gameState.settings.reducedMotion;
+
         return CartoonScaffold(
           title: AppStrings.restaurantTitle,
           backgroundAsset: AppAssets.restaurantInterior,
           onBack: () {
-            gameState.audio.playButtonTap();
+            widget.gameState.audio.playButtonTap();
             Navigator.of(context).pop();
           },
           trailing: ResourcePill(
@@ -54,140 +120,116 @@ class RestaurantHubScreen extends StatelessWidget {
               width: 24,
               height: 24,
             ),
-            value: '${gameState.progress.coins}',
+            value: '${widget.gameState.progress.coins}',
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(18, 6, 18, 28),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1080),
+                constraints: const BoxConstraints(maxWidth: 1100),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Hero interior showcase card
-                    CartoonCard(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: AspectRatio(
-                              aspectRatio: 16 / 7.5,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Image.asset(
-                                    AppAssets.restaurantInterior,
-                                    fit: BoxFit.cover,
-                                  ),
-                                  Positioned(
-                                    left: 12,
-                                    bottom: 12,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 7,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.olive,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: AppColors.warmInk,
-                                          width: 2.4,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.auto_awesome_rounded,
-                                            color: AppColors.saffronLight,
-                                            size: 18,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Phase 1 Ready • Level ${gameState.progress.restaurantLevel}',
-                                            style: AppTextStyles.label(
-                                              fontSize: 13,
-                                              color: AppColors.white,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                    // Friendly section switcher bar
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final tab in _HubSection.values)
+                          _HubTabPill(
+                            section: tab,
+                            selected: _section == tab,
+                            onTap: () {
+                              widget.gameState.audio.playButtonTap();
+                              setState(() => _section = tab);
+                            },
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            AppStrings.restaurantSubtitle,
-                            style: AppTextStyles.body(fontSize: 15),
-                          ),
-                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    if (_section == _HubSection.scene) ...[
+                      CartoonCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Text(
+                          AppStrings.restaurantSubtitle,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.body(fontSize: 14.5),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    const KilimDivider(height: 12),
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 14),
+                      RestaurantScene(
+                        characterConfig: widget.gameState.characterConfig,
+                        lighting: widget.gameState.lighting,
+                        animate: animate,
+                        onCycleLighting: widget.gameState.cycleLighting,
+                        onSelectStation: (station) =>
+                            _openStationSheet(context, station),
+                        onRingBell: () =>
+                            widget.gameState.audio.playStartChime(),
+                      ),
+                    ] else if (_section == _HubSection.menu) ...[
+                      Text(
+                        AppStrings.starterMenuTitle,
+                        style: AppTextStyles.heading(fontSize: 24),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Tap any Kurdish dish to preview its ingredients and cozy cooking steps.',
+                        style: AppTextStyles.body(),
+                      ),
+                      const SizedBox(height: 12),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final cols = constraints.maxWidth >= 820
+                              ? 4
+                              : constraints.maxWidth >= 520
+                                  ? 2
+                                  : 1;
+                          const spacing = 14.0;
+                          final cardW =
+                              (constraints.maxWidth - (cols - 1) * spacing) /
+                                  cols;
 
-                    // Starter menu section
-                    Text(
-                      AppStrings.starterMenuTitle,
-                      style: AppTextStyles.heading(fontSize: 24),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Tap any Kurdish dish to preview its ingredients and cozy cooking steps.',
-                      style: AppTextStyles.body(),
-                    ),
-                    const SizedBox(height: 12),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final cols = constraints.maxWidth >= 820
-                            ? 4
-                            : constraints.maxWidth >= 520
-                                ? 2
-                                : 1;
-                        final spacing = 14.0;
-                        final cardW =
-                            (constraints.maxWidth - (cols - 1) * spacing) / cols;
-
-                        return Wrap(
-                          spacing: spacing,
-                          runSpacing: spacing,
-                          children: StarterCatalog.dishes.map((dish) {
-                            return SizedBox(
-                              width: cardW,
-                              child: _DishPreviewCard(
-                                dish: dish,
-                                onTap: () => _openDishSheet(context, dish),
+                          return Wrap(
+                            spacing: spacing,
+                            runSpacing: spacing,
+                            children: StarterCatalog.dishes.map((dish) {
+                              return SizedBox(
+                                width: cardW,
+                                child: _DishPreviewCard(
+                                  dish: dish,
+                                  onTap: () => _openDishSheet(context, dish),
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        },
+                      ),
+                    ] else ...[
+                      Text(
+                        AppStrings.roadmapTitle,
+                        style: AppTextStyles.heading(fontSize: 24),
+                      ),
+                      const SizedBox(height: 12),
+                      CartoonCard(
+                        child: Column(
+                          children: [
+                            for (int i = 0;
+                                i < StarterCatalog.roadmap.length;
+                                i++)
+                              _RoadmapTile(
+                                phase: StarterCatalog.roadmap[i],
+                                isLast: i == StarterCatalog.roadmap.length - 1,
                               ),
-                            );
-                          }).toList(),
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-                    Text(
-                      AppStrings.roadmapTitle,
-                      style: AppTextStyles.heading(fontSize: 24),
-                    ),
-                    const SizedBox(height: 12),
-                    CartoonCard(
-                      child: Column(
-                        children: [
-                          for (int i = 0; i < StarterCatalog.roadmap.length; i++)
-                            _RoadmapTile(
-                              phase: StarterCatalog.roadmap[i],
-                              isLast: i == StarterCatalog.roadmap.length - 1,
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -195,6 +237,62 @@ class RestaurantHubScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _HubTabPill extends StatelessWidget {
+  const _HubTabPill({
+    required this.section,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _HubSection section;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.olive : AppColors.cream,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.warmInk, width: 2.5),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.warmInk.withValues(alpha: 0.25),
+                offset: const Offset(0, 3),
+                blurRadius: 0,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                section.icon,
+                size: 19,
+                color: selected ? AppColors.white : AppColors.warmInk,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                section.label,
+                style: AppTextStyles.label(
+                  fontSize: 14.5,
+                  color: selected ? AppColors.white : AppColors.warmInk,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -321,7 +419,8 @@ class _DishDetailSheet extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: AppColors.sand,
-                          border: Border.all(color: AppColors.warmInk, width: 2.5),
+                          border:
+                              Border.all(color: AppColors.warmInk, width: 2.5),
                         ),
                         child: const Icon(
                           Icons.restaurant_menu_rounded,

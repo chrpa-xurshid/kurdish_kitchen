@@ -222,13 +222,13 @@ class StarterCatalog {
       number: 2,
       title: 'Chef Character & Wardrobe',
       summary: 'Interactive Kurdish clothing customization and animations.',
-      status: PhaseStatus.active,
+      status: PhaseStatus.completed,
     ),
     GamePhase(
       number: 3,
       title: 'Restaurant & Kitchen',
       summary: 'Playable 2D dining hall, stations, and interactive counters.',
-      status: PhaseStatus.upcoming,
+      status: PhaseStatus.active,
     ),
     GamePhase(
       number: 4,

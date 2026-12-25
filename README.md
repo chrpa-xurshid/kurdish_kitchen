@@ -4,7 +4,7 @@
 
 A cozy, child-friendly 2D cartoon Kurdish cooking and restaurant management game built with **Flutter** (Web, Android, iOS).
 
-## Current Status: Phase 2 Complete
+## Current Status: Phase 3 Complete
 
 - Modular architecture: `core`, `features`, `models`, `services`, `game`, `shared`, `assets`
 - Custom 2D cartoon backgrounds, mascot chef, dish illustrations, and UI icons
@@ -12,13 +12,15 @@ A cozy, child-friendly 2D cartoon Kurdish cooking and restaurant management game
 - Responsive Home Screen (mobile, tablet, desktop)
 - **Phase 2 Chef Wardrobe Studio**:
   - Live animated cel-shaded 2D Kurdish chef avatar (`CustomPainter`) with breathing, blinking, waving & hop animations
-  - Traditional Kurdish outfits (`Rank & Çoxe`, `Kiras & Fîstan`, `Newroz Tunic`, `Kitchen Vest`)
-  - Headwear (`Chef Hat`, `Cemedanî Wrap`, `Golden Kûfik`, `Kilim Bandana`)
-  - Waist sashes (`Piştwên`), kitchen aprons, cooking tools (`Wooden Spoon`, `Çay Teapot`, `Bread Paddle`, `Golden Whisk`)
-  - Hair styles, skin tones, expressions, safe chef names, 1-tap Kurdish presets, and **Surprise!** randomizer
+  - Traditional Kurdish outfits, headwear, sashes (`Piştwên`), aprons, cooking tools, presets, and **Surprise!** randomizer
   - Local persistence & live toggle to display your custom chef on the Home Screen
+- **Phase 3 Restaurant Environment & Kitchen Design**:
+  - Interactive 2D Open Kitchen & Dining Hall scene with 9 stations (Clay Oven, Dolma Stove, Çay Station, Herb & Prep Counter, Spice & Grill Corner, Serving Counter, Window Table, Cozy Family Table, Lantern & Rug Decor)
+  - Custom vector station badges (no emojis), soft animated steam puffs & glowing brass lantern halos
+  - Your customized Phase 2 chef smoothly walks to any station you tap and opens a bilingual English/Sorani Kurdish inspector sheet
+  - Interactive **Morning Sun / Golden Sunset / Lantern Night** lighting mood toggle (persisted locally) & Serving Counter bell chime
 - Connected screens:
-  - **Play** → Restaurant Hub (starter Kurdish dishes & Adventure Roadmap)
+  - **Play** → Phase 3 Restaurant Scene, Menu Preview & Adventure Roadmap
   - **Dress Up** → Phase 2 Chef Wardrobe Studio
   - **Shop** → Upgrade Shop preview with category filters
   - **Settings** → Persisted audio controls, Gentle Motion toggle, and Child-Safe Promise
@@ -50,7 +52,7 @@ flutter build web --release
 
 1. **Phase 1:** Foundation, architecture, theme, and responsive home screen *(Done)*
 2. **Phase 2:** Character design and Kurdish clothing customization *(Done)*
-3. **Phase 3:** Restaurant environment and kitchen design
+3. **Phase 3:** Restaurant environment and kitchen design *(Done)*
 4. **Phase 4:** Cooking mechanics and traditional Kurdish recipes
 5. **Phase 5:** Customer orders, serving, and rewards
 6. **Phase 6:** Restaurant upgrades and progression

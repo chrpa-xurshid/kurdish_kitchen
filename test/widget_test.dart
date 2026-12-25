@@ -1,6 +1,7 @@
 import 'package:kurdish_kitchen/main.dart';
 import 'package:kurdish_kitchen/models/audio_settings.dart';
 import 'package:kurdish_kitchen/models/chef_character_config.dart';
+import 'package:kurdish_kitchen/models/restaurant_station.dart';
 import 'package:kurdish_kitchen/services/audio_service.dart';
 import 'package:kurdish_kitchen/services/game_state_service.dart';
 import 'package:kurdish_kitchen/services/storage_service.dart';
@@ -13,6 +14,7 @@ class _InMemoryStorageService extends StorageService {
   String _outfitId = 'zagros_turquoise';
   ChefCharacterConfig _character = const ChefCharacterConfig();
   bool _useCustom = false;
+  RestaurantLighting _lighting = RestaurantLighting.morning;
 
   @override
   Future<AudioSettings> loadAudioSettings() async => _settings;
@@ -44,6 +46,14 @@ class _InMemoryStorageService extends StorageService {
   @override
   Future<void> saveUseCustomAvatar(bool value) async {
     _useCustom = value;
+  }
+
+  @override
+  Future<RestaurantLighting> loadRestaurantLighting() async => _lighting;
+
+  @override
+  Future<void> saveRestaurantLighting(RestaurantLighting lighting) async {
+    _lighting = lighting;
   }
 }
 
@@ -106,10 +116,12 @@ void main() {
     await tester.pumpWidget(KurdishKitchenApp(gameState: state));
     await tester.pumpAndSettle();
 
-    // 1. Open Restaurant Hub via Play
+    // 1. Open Restaurant Hub via Play and switch to Menu Preview tab
     await tester.tap(find.text('Play'));
     await tester.pumpAndSettle();
     expect(find.text('My Kurdish Restaurant'), findsOneWidget);
+    await tester.tap(find.text('Menu Preview'));
+    await tester.pumpAndSettle();
     expect(find.text('Kurdish Dolma'), findsOneWidget);
 
     // Open Dolma dish sheet
